@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1017860723461",
+    "project_id": "temuin-b0351",
+    "storage_bucket": "temuin-b0351.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1017860723461:android:642b4f5065970b90f79d6c",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXyKI3DSEVPlDYbuwsDCUgKodbFjWVYsc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
