@@ -78,7 +78,16 @@ class _TypeCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Row(
         children: [
-          Icon(icon, size: 40, color: AppColors.ink),
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: Colors.white.withAlpha(150),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.glassBorder),
+            ),
+            child: Icon(icon, size: 32, color: AppColors.ink),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(

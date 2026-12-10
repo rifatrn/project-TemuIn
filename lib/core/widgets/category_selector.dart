@@ -30,9 +30,9 @@ class CategorySelector extends StatelessWidget {
           selected: isSelected,
           showCheckmark: false,
           selectedColor: AppColors.amalfiTile,
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.glassFill,
           side: BorderSide(
-            color: isSelected ? AppColors.amalfiTile : AppColors.outline,
+            color: isSelected ? AppColors.amalfiTile : AppColors.glassBorder,
           ),
           labelStyle: TextStyle(
             color: isSelected ? Colors.white : AppColors.ink,

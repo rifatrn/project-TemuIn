@@ -31,23 +31,18 @@ class HomeScreen extends ConsumerWidget {
     final doneCount =
         store.reports.where((r) => r.status == ReportStatus.completed).length;
 
-    final lostCard = _ShortcutCard(
-      title: 'Kehilangan barang?',
-      subtitle: 'Buat laporan barang hilang',
+    final lostAction = _HeroAction(
+      label: 'Aku kehilangan',
       icon: Icons.search_off_rounded,
-      color: AppColors.seaBreeze,
       onTap: () => context.push('/new-report/lost'),
     );
-    final foundCard = _ShortcutCard(
-      title: 'Nemu barang?',
-      subtitle: 'Laporkan barang temuan',
+    final foundAction = _HeroAction(
+      label: 'Aku nemu barang',
       icon: Icons.inventory_2_rounded,
-      color: AppColors.creamGelato,
       onTap: () => context.push('/new-report/found'),
     );
-    // Preferensi hanya mengubah urutan, bukan membatasi fitur.
-    final first = preference == UserPreference.finding ? foundCard : lostCard;
-    final second = preference == UserPreference.finding ? lostCard : foundCard;
+    // Preferensi hanya mengubah urutan (tombol pertama paling menonjol).
+    final preferFound = preference == UserPreference.finding;
 
     return Scaffold(
       body: SafeArea(
@@ -58,14 +53,18 @@ class HomeScreen extends ConsumerWidget {
             FadeSlideIn(
               child: Row(
                 children: [
-                  const AppLogo(withWordmark: false, width: 52),
+                  GlassContainer(
+                    radius: 18,
+                    padding: const EdgeInsets.all(7),
+                    child: const AppLogo(withWordmark: false, width: 36),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Halo, $firstName',
+                          'Hai, $firstName',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
@@ -77,14 +76,17 @@ class HomeScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'Notifikasi',
-                    onPressed: () => context.push('/notifications'),
-                    icon: Badge(
-                      isLabelVisible: unread > 0,
-                      label: Text('$unread'),
-                      child: const Icon(Icons.notifications_rounded,
-                          size: 28, color: AppColors.amalfiTile),
+                  GlassContainer(
+                    radius: 18,
+                    child: IconButton(
+                      tooltip: 'Notifikasi',
+                      onPressed: () => context.push('/notifications'),
+                      icon: Badge(
+                        isLabelVisible: unread > 0,
+                        label: Text('$unread'),
+                        child: const Icon(Icons.notifications_rounded,
+                            size: 26, color: AppColors.amalfiTile),
+                      ),
                     ),
                   ),
                 ],
@@ -95,13 +97,14 @@ class HomeScreen extends ConsumerWidget {
             FadeSlideIn(
               delay: _d(80),
               child: AppCard(
+                radius: 20,
                 onTap: () => context.go('/search'),
                 child: const Row(
                   children: [
-                    Icon(Icons.search_rounded, color: AppColors.inkSoft),
+                    Icon(Icons.search_rounded, color: AppColors.amalfiTile),
                     SizedBox(width: 12),
                     Text('Cari dompet, HP, kunci...',
-                        style: TextStyle(color: AppColors.inkSoft)),
+                        style: TextStyle(color: AppColors.inkSoft, fontWeight: FontWeight.w500)),
                   ],
                 ),
               ),
@@ -110,15 +113,9 @@ class HomeScreen extends ConsumerWidget {
 
             FadeSlideIn(
               delay: _d(160),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: first),
-                    const SizedBox(width: 12),
-                    Expanded(child: second),
-                  ],
-                ),
+              child: _HeroCard(
+                primary: preferFound ? foundAction : lostAction,
+                secondary: preferFound ? lostAction : foundAction,
               ),
             ),
             const SizedBox(height: 16),
@@ -220,35 +217,165 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _ShortcutCard extends StatelessWidget {
-  const _ShortcutCard({
-    required this.title,
-    required this.subtitle,
+class _HeroAction {
+  const _HeroAction({
+    required this.label,
     required this.icon,
-    required this.color,
     required this.onTap,
   });
 
-  final String title;
-  final String subtitle;
+  final String label;
   final IconData icon;
-  final Color color;
   final VoidCallback onTap;
+}
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({
+    required this.primary,
+    required this.secondary,
+  });
+
+  final _HeroAction primary;
+  final _HeroAction secondary;
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      color: color,
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 30, color: AppColors.ink),
-          const SizedBox(height: 14),
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: AppColors.heroGradient,
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: const [
+          BoxShadow(color: Color(0x663F51C9), blurRadius: 30, offset: Offset(0, 14)),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -34,
+              top: -34,
+              child: _Orb(size: 150, color: Colors.white.withAlpha(36)),
+            ),
+            Positioned(
+              right: 36,
+              bottom: -56,
+              child: _Orb(size: 120, color: AppColors.citrusZest.withAlpha(120)),
+            ),
+            Positioned(
+              left: -40,
+              bottom: -40,
+              child: _Orb(size: 110, color: AppColors.seaBreeze.withAlpha(70)),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withAlpha(40),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: Colors.white.withAlpha(90)),
+                    ),
+                    child: const Text(
+                      'Find it. Claim it. Bring it back.',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Barang kamu hilang?\nKita bantu temuin.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      height: 1.2,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(child: _HeroButton(action: primary, filled: true)),
+                      const SizedBox(width: 10),
+                      Expanded(child: _HeroButton(action: secondary, filled: false)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Orb extends StatelessWidget {
+  const _Orb({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+}
+
+class _HeroButton extends StatelessWidget {
+  const _HeroButton({required this.action, required this.filled});
+
+  final _HeroAction action;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = filled ? AppColors.ink : Colors.white;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: filled ? AppColors.ctaGradient : null,
+        color: filled ? null : Colors.white.withAlpha(38),
+        borderRadius: BorderRadius.circular(16),
+        border: filled ? null : Border.all(color: Colors.white.withAlpha(110)),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: action.onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(action.icon, size: 18, color: fg),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    action.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -270,8 +397,12 @@ class _StatTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.seaBreezeTint,
-              borderRadius: BorderRadius.circular(12),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFDCEBFF), Color(0xFFE9E3FF)],
+              ),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, color: AppColors.amalfiTile, size: 22),
           ),
@@ -305,20 +436,20 @@ class _CategoryTile extends StatelessWidget {
     return SizedBox(
       width: 84,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.seaBreezeTint,
-                  borderRadius: BorderRadius.circular(18),
+              GlassContainer(
+                radius: 20,
+                blur: 12,
+                child: SizedBox(
+                  width: 58,
+                  height: 58,
+                  child: Icon(category.icon, color: AppColors.amalfiTile),
                 ),
-                child: Icon(category.icon, color: AppColors.amalfiTile),
               ),
               const SizedBox(height: 6),
               Text(

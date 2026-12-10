@@ -84,7 +84,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 IconButton.filledTonal(
                   tooltip: 'Filter',
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.seaBreezeTint,
+                    backgroundColor: AppColors.glassFill,
                     foregroundColor: AppColors.amalfiTile,
                     minimumSize: const Size(52, 52),
                   ),
@@ -220,8 +220,8 @@ class _FilterChip extends StatelessWidget {
         selected: selected,
         showCheckmark: false,
         selectedColor: AppColors.amalfiTile,
-        backgroundColor: Colors.white,
-        side: BorderSide(color: selected ? AppColors.amalfiTile : AppColors.outline),
+        backgroundColor: AppColors.glassFill,
+        side: BorderSide(color: selected ? AppColors.amalfiTile : AppColors.glassBorder),
         labelStyle: TextStyle(
           color: selected ? Colors.white : AppColors.ink,
           fontWeight: FontWeight.w600,
@@ -245,8 +245,8 @@ class _FilterSheet extends ConsumerWidget {
           selected: selected,
           showCheckmark: false,
           selectedColor: AppColors.amalfiTile,
-          backgroundColor: Colors.white,
-          side: BorderSide(color: selected ? AppColors.amalfiTile : AppColors.outline),
+          backgroundColor: AppColors.glassFill,
+          side: BorderSide(color: selected ? AppColors.amalfiTile : AppColors.glassBorder),
           labelStyle: TextStyle(
             color: selected ? Colors.white : AppColors.ink,
             fontWeight: FontWeight.w600,

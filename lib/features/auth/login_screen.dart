@@ -90,56 +90,68 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: 24),
                 FadeSlideIn(
-                  delay: const Duration(milliseconds: 200),
-                  child: TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: InputDecoration(
-                      labelText: 'Email mahasiswa',
-                      hintText: 'nim${AppConfig.domainHint}',
+                  delay: const Duration(milliseconds: 180),
+                  child: GlassContainer(
+                    radius: 28,
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 200),
+                          child: TextFormField(
+                            controller: _email,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.email],
+                            decoration: InputDecoration(
+                              labelText: 'Email mahasiswa',
+                              hintText: 'nim${AppConfig.domainHint}',
+                            ),
+                            validator: (v) {
+                              if (v == null || v.trim().isEmpty) return 'Email wajib diisi';
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 260),
+                          child: TextFormField(
+                            controller: _password,
+                            obscureText: _obscure,
+                            autofillHints: const [AutofillHints.password],
+                            onFieldSubmitted: (_) => _submit(),
+                            decoration: InputDecoration(
+                              labelText: 'Password',
+                              suffixIcon: IconButton(
+                                icon: Icon(_obscure
+                                    ? Icons.visibility_rounded
+                                    : Icons.visibility_off_rounded),
+                                onPressed: () => setState(() => _obscure = !_obscure),
+                              ),
+                            ),
+                            validator: (v) {
+                              if (v == null || v.isEmpty) return 'Password wajib diisi';
+                              return null;
+                            },
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _forgotPassword,
+                            child: const Text('Lupa password?'),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 320),
+                          child: PrimaryButton(
+                              label: 'Masuk', loading: _loading, onPressed: _submit),
+                        ),
+                      ],
                     ),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Email wajib diisi';
-                      return null;
-                    },
                   ),
-                ),
-                const SizedBox(height: 16),
-                FadeSlideIn(
-                  delay: const Duration(milliseconds: 260),
-                  child: TextFormField(
-                    controller: _password,
-                    obscureText: _obscure,
-                    autofillHints: const [AutofillHints.password],
-                    onFieldSubmitted: (_) => _submit(),
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      suffixIcon: IconButton(
-                        icon: Icon(_obscure
-                            ? Icons.visibility_rounded
-                            : Icons.visibility_off_rounded),
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                      ),
-                    ),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Password wajib diisi';
-                      return null;
-                    },
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: _forgotPassword,
-                    child: const Text('Lupa password?'),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                FadeSlideIn(
-                  delay: const Duration(milliseconds: 320),
-                  child: PrimaryButton(
-                      label: 'Masuk', loading: _loading, onPressed: _submit),
                 ),
                 const SizedBox(height: 12),
                 Center(
