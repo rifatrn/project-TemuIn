@@ -20,12 +20,14 @@ import '../../features/report/report_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../constants/enums.dart';
+import '../widgets/app_widgets.dart';
 
 /// Transisi halaman: memudar sambil naik sedikit.
 CustomTransitionPage<void> _page(GoRouterState state, Widget child) {
   return CustomTransitionPage<void>(
     key: state.pageKey,
-    child: child,
+    // Setiap halaman membawa latar aurora sendiri supaya transisi tetap bersih.
+    child: AuroraBackground(child: child),
     transitionDuration: const Duration(milliseconds: 320),
     reverseTransitionDuration: const Duration(milliseconds: 220),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {

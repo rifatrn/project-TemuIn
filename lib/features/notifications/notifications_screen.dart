@@ -47,7 +47,7 @@ class NotificationsScreen extends ConsumerWidget {
                   key: ValueKey(n.id),
                   delay: Duration(milliseconds: 45 * (i < 8 ? i : 8)),
                   child: AppCard(
-                  color: n.read ? Colors.white : AppColors.seaBreezeTint,
+                  color: n.read ? null : AppColors.seaBreeze,
                   onTap: () => context.push(n.route),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

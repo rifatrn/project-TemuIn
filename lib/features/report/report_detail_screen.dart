@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/constants/app_config.dart';
 import '../../core/constants/enums.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -150,18 +149,6 @@ class ReportDetailScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-              if (AppConfig.demoMode && report.isOpenForSearch) ...[
-                const SizedBox(height: 4),
-                SecondaryButton(
-                  icon: Icons.science_rounded,
-                  label: 'Demo: simulasikan klaim masuk',
-                  onPressed: () => _run(
-                    context,
-                    () => notifier.demoIncomingClaim(report.id),
-                    success: 'Klaim demo masuk.',
-                  ),
-                ),
-              ],
             ] else
               const Text(
                 'Laporan barang hilang. Kalau ada yang menemukan, kamu akan dapat kabar lewat notifikasi.',

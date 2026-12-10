@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/constants/app_config.dart';
 import '../../core/constants/enums.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -314,7 +313,6 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
                   _run(() => notifier.confirmHandover(claim.id, uid), success: 'Konfirmasi tersimpan.');
                 }
               },
-              onDemoOther: () => _run(() => notifier.demoCounterpartConfirm(claim.id, uid)),
             ),
             const SizedBox(height: 12),
             claim.isApproved
@@ -353,51 +351,6 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
               ),
             ],
           ],
-
-          // ----------------------- demo: pura-pura penemu (untuk pengklaim)
-          if (AppConfig.demoMode &&
-              isClaimant &&
-              isDemoUser(claim.reportOwnerId) &&
-              claim.isOpen) ...[
-            const SizedBox(height: 24),
-            AppCard(
-              color: AppColors.seaBreezeTint,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.science_rounded, size: 18, color: AppColors.amalfiTile),
-                      SizedBox(width: 8),
-                      Text('Mode demo: perankan penemu',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ActionChip(
-                        label: const Text('Setujui'),
-                        onPressed: () => _run(() => notifier.approveClaim(claim.id, claim.reportOwnerId)),
-                      ),
-                      if (claim.status == ClaimStatus.pending)
-                        ActionChip(
-                          label: const Text('Minta info'),
-                          onPressed: () => _run(() => notifier.requestInfo(
-                              claim.id, claim.reportOwnerId, 'Boleh sebutkan satu ciri lain yang tidak terlihat di foto?')),
-                        ),
-                      ActionChip(
-                        label: const Text('Tolak'),
-                        onPressed: () => _run(() => notifier.rejectClaim(
-                            claim.id, claim.reportOwnerId, 'Ciri yang disebutkan belum cocok.')),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -430,19 +383,15 @@ class _HandoverCard extends StatelessWidget {
     required this.claim,
     required this.isFinder,
     required this.onConfirm,
-    required this.onDemoOther,
   });
 
   final Claim claim;
   final bool isFinder;
   final VoidCallback onConfirm;
-  final VoidCallback onDemoOther;
 
   @override
   Widget build(BuildContext context) {
     final myDone = isFinder ? claim.finderConfirmedAt != null : claim.ownerConfirmedAt != null;
-    final otherId = isFinder ? claim.claimantId : claim.reportOwnerId;
-
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,16 +416,6 @@ class _HandoverCard extends StatelessWidget {
               icon: Icons.task_alt_rounded,
               label: isFinder ? 'Saya sudah menyerahkan barang' : 'Saya sudah menerima barang',
               onPressed: onConfirm,
-            ),
-          ],
-          if (claim.isApproved && AppConfig.demoMode && isDemoUser(otherId)) ...[
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton.icon(
-                onPressed: onDemoOther,
-                icon: const Icon(Icons.science_rounded, size: 18),
-                label: const Text('Demo: pihak lain konfirmasi'),
-              ),
             ),
           ],
         ],

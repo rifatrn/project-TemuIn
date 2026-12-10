@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants/app_config.dart';
 import '../core/constants/enums.dart';
 import 'models.dart';
 
@@ -25,7 +26,13 @@ class StoreState {
     required this.claims,
     required this.messages,
     required this.notifications,
+    this.typing = const <String>{},
   });
+
+  /// Id klaim yang lawan bicaranya sedang "mengetik".
+  final Set<String> typing;
+
+  bool isTyping(String claimId) => typing.contains(claimId);
 
   final List<Report> reports;
   final List<Claim> claims;
@@ -37,8 +44,10 @@ class StoreState {
     List<Claim>? claims,
     Map<String, List<ChatMessage>>? messages,
     List<AppNotification>? notifications,
+    Set<String>? typing,
   }) =>
       StoreState(
+        typing: typing ?? this.typing,
         reports: reports ?? this.reports,
         claims: claims ?? this.claims,
         messages: messages ?? this.messages,
@@ -183,6 +192,9 @@ class DataStore extends Notifier<StoreState> {
       keptAt: (keptAt ?? '').trim().isEmpty ? null : keptAt!.trim(),
     );
     state = state.copyWith(reports: [report, ...state.reports]);
+    if (type == ReportType.found && !isDemoUser(reporterId)) {
+      _scheduleIncomingClaim(report.id);
+    }
     return report;
   }
 
@@ -271,6 +283,9 @@ class DataStore extends Notifier<StoreState> {
         ...state.notifications,
       ],
     );
+    if (isDemoUser(report.reporterId) && !isDemoUser(claimantId)) {
+      _autoReviewClaim(claim.id);
+    }
     return claim;
   }
 
@@ -294,6 +309,13 @@ class DataStore extends Notifier<StoreState> {
         ...state.notifications,
       ],
     );
+    if (isDemoUser(claim.claimantId)) {
+      _later(5000, () => submitExtraInfo(
+            claimId,
+            claim.claimantId,
+            'Satu lagi: ada stiker kecil di bagian dalam dan baret halus di sisi kiri.',
+          ));
+    }
   }
 
   void submitExtraInfo(String claimId, String claimantId, String text) {
@@ -351,6 +373,26 @@ class DataStore extends Notifier<StoreState> {
           'Pilih tempat ramai di area kampus dan jangan bagikan data pribadi yang tidak perlu.')),
       notifications: [...notes, ...state.notifications],
     );
+    // Pihak lawan menyapa lebih dulu di chat.
+    if (isDemoUser(claim.reportOwnerId) && !isDemoUser(claim.claimantId)) {
+      _say(
+        claimId,
+        claim.reportOwnerId,
+        claim.reportOwnerName,
+        'Halo ${claim.claimantName.split(' ').first}, klaimmu sudah aku setujui. '
+        'Barangnya aman kok. Kapan kamu bisa ambil?',
+        afterMs: 1800,
+      );
+    } else if (isDemoUser(claim.claimantId) && !isDemoUser(claim.reportOwnerId)) {
+      _say(
+        claimId,
+        claim.claimantId,
+        claim.claimantName,
+        'Halo kak, makasih banyak ya sudah nemuin barangku! '
+        'Kita ketemu di mana enaknya?',
+        afterMs: 1800,
+      );
+    }
   }
 
   void rejectClaim(String claimId, String finderId, String reason) {
@@ -435,6 +477,22 @@ class DataStore extends Notifier<StoreState> {
       createdAt: DateTime.now(),
     );
     state = state.copyWith(messages: _withMessage(msg));
+
+    final iAmFinder = senderId == claim.reportOwnerId;
+    final otherId = iAmFinder ? claim.claimantId : claim.reportOwnerId;
+    if (isDemoUser(otherId)) {
+      _say(
+        claimId,
+        otherId,
+        iAmFinder ? claim.claimantName : claim.reportOwnerName,
+        _replyFor(
+          replierIsFinder: !iAmFinder,
+          userText: trimmed,
+          claim: claim,
+        ),
+        afterMs: 900,
+      );
+    }
   }
 
   // ------------------------------------------------------------ serah terima
@@ -491,6 +549,9 @@ class DataStore extends Notifier<StoreState> {
         ...state.notifications,
       ],
     );
+    if (!bothDone && isDemoUser(otherId)) {
+      _later(3000, () => confirmHandover(claimId, otherId));
+    }
   }
 
   // -------------------------------------------------------------- notifikasi
@@ -503,62 +564,152 @@ class DataStore extends Notifier<StoreState> {
     );
   }
 
-  // ------------------------------------------------------------ simulasi demo
+  // ------------------------------------------------- lawan bicara otomatis
+  //
+  // Selama belum ada back-end, pemilik laporan contoh (id berawalan seed_ /
+  // demo_) bertingkah seperti orang sungguhan: meninjau klaim, menyapa,
+  // membalas chat, lalu mengonfirmasi serah terima. Semuanya berjalan sendiri
+  // tanpa tombol atau label khusus. Atur lewat AppConfig.simulateCounterpart.
 
-  /// DEMO: pura-pura ada orang lain yang mengklaim laporan temuanmu.
-  Claim demoIncomingClaim(String reportId) {
-    final report = _requireReport(reportId);
-    const names = ['Aditya', 'Bella', 'Candra', 'Dewi'];
-    final n = state.claims.where((c) => c.reportId == reportId).length;
-    final name = names[n % names.length];
-    final hint = (report.secretHints ?? '').split(',').first.trim();
-    return createClaim(
-      reportId: reportId,
-      claimantId: 'demo_${name.toLowerCase()}',
-      claimantName: '$name (demo)',
-      answers: hint.isEmpty
-          ? 'Ada stiker kecil di bagian belakang dan goresan halus di pojok.'
-          : 'Seingat saya: $hint. Ada juga goresan halus di bagian pojok.',
-      whenWhere: 'Kemarin siang di sekitar ${report.location}.',
-    );
+  final Set<String> _replying = <String>{};
+
+  void _later(int ms, void Function() action) {
+    if (!AppConfig.simulateCounterpart) return;
+    Future<void>.delayed(Duration(milliseconds: ms), () {
+      try {
+        action();
+      } on StoreException {
+        // Keadaan sudah berubah (mis. klaim dibatalkan); abaikan saja.
+      }
+    });
   }
 
-  /// DEMO: lawan bicara membalas chat setelah jeda singkat.
-  void demoCounterpartReply(String claimId, String myId) {
-    final claim = state.claimById(claimId);
-    if (claim == null) return;
-    final iAmFinder = myId == claim.reportOwnerId;
-    final otherId = iAmFinder ? claim.claimantId : claim.reportOwnerId;
-    final otherName = iAmFinder ? claim.claimantName : claim.reportOwnerName;
-    const replies = [
-      'Halo, terima kasih ya! Kapan kamu bisa ketemu?',
-      'Boleh, aku bisa hari ini habis kelas jam 3.',
-      'Oke, ketemu di tempat yang ramai ya.',
-      'Siap, kabari kalau sudah sampai.',
-    ];
-    Future.delayed(const Duration(milliseconds: 1400), () {
+  /// Lawan bicara tampak mengetik, lalu mengirim [text].
+  void _say(
+    String claimId,
+    String senderId,
+    String senderName,
+    String text, {
+    int afterMs = 0,
+    int typingMs = 1500,
+  }) {
+    if (!AppConfig.simulateCounterpart) return;
+    if (!_replying.add(claimId)) return; // sudah ada balasan yang menunggu
+    Future<void>.delayed(Duration(milliseconds: afterMs), () async {
+      void finish() => _replying.remove(claimId);
+
+      final c = state.claimById(claimId);
+      if (c == null || !c.chatActive) {
+        finish();
+        return;
+      }
+      state = state.copyWith(typing: {...state.typing, claimId});
+      await Future<void>.delayed(Duration(milliseconds: typingMs));
+
+      final stillTyping = {...state.typing}..remove(claimId);
       final latest = state.claimById(claimId);
-      if (latest == null || !latest.chatActive) return;
-      final count =
-          state.messagesFor(claimId).where((m) => m.senderId == otherId).length;
+      if (latest == null || !latest.chatActive) {
+        state = state.copyWith(typing: stillTyping);
+        finish();
+        return;
+      }
       state = state.copyWith(
+        typing: stillTyping,
         messages: _withMessage(ChatMessage(
           id: _newId('m'),
           claimId: claimId,
-          senderId: otherId,
-          senderName: otherName,
-          text: replies[count % replies.length],
+          senderId: senderId,
+          senderName: senderName,
+          text: text,
           createdAt: DateTime.now(),
         )),
+      );
+      finish();
+    });
+  }
+
+  /// Penemu contoh meninjau klaim lalu menyetujuinya.
+  void _autoReviewClaim(String claimId) {
+    _later(6000, () {
+      final c = state.claimById(claimId);
+      if (c == null || c.status != ClaimStatus.pending) return;
+      approveClaim(claimId, c.reportOwnerId);
+    });
+  }
+
+  /// Seseorang mengklaim barang temuan milik pengguna setelah beberapa saat.
+  void _scheduleIncomingClaim(String reportId) {
+    _later(12000, () {
+      final report = state.reportById(reportId);
+      if (report == null || !report.isOpenForSearch) return;
+      if (state.claims.any((c) => c.reportId == reportId)) return;
+      const people = [
+        ('demo_aditya', 'Aditya Pratama'),
+        ('demo_bella', 'Bella Safira'),
+        ('demo_candra', 'Candra Wijaya'),
+        ('demo_dewi', 'Dewi Lestari'),
+      ];
+      final who = people[reportId.hashCode.abs() % people.length];
+      final hint = (report.secretHints ?? '').split(',').first.trim();
+      createClaim(
+        reportId: reportId,
+        claimantId: who.$1,
+        claimantName: who.$2,
+        answers: hint.isEmpty
+            ? 'Ada stiker kecil di bagian belakang dan goresan halus di pojok.'
+            : 'Seingat saya: $hint. Ada juga goresan halus di bagian pojok.',
+        whenWhere: 'Kemarin siang di sekitar ${report.location}.',
       );
     });
   }
 
-  /// DEMO: pihak lain mengonfirmasi serah terima.
-  void demoCounterpartConfirm(String claimId, String myId) {
-    final claim = _requireClaim(claimId);
-    final otherId = myId == claim.claimantId ? claim.reportOwnerId : claim.claimantId;
-    confirmHandover(claimId, otherId);
+  /// Balasan singkat yang menyesuaikan isi pesan dan peran pembalas.
+  String _replyFor({
+    required bool replierIsFinder,
+    required String userText,
+    required Claim claim,
+  }) {
+    final t = userText.toLowerCase();
+    bool has(String pattern) => RegExp(pattern).hasMatch(t);
+    final place = state.reportById(claim.reportId)?.location ?? 'kampus';
+    final turn = state.messagesFor(claim.id).where((m) => !m.isSystem).length;
+
+    if (userText.isEmpty) {
+      return 'Fotonya sudah kulihat, makasih ya!';
+    }
+    if (has(r'terima kasih|makasih|thanks|thank you|thx')) {
+      return replierIsFinder
+          ? 'Sama-sama! Senang barangnya bisa balik ke kamu.'
+          : 'Sama-sama, justru aku yang makasih banget ya.';
+    }
+    if (has(r'\b(kapan|jam|waktu|besok|hari ini|nanti)\b')) {
+      return replierIsFinder
+          ? 'Aku bisa habis kelas, sekitar jam 3 sore. Kamu gimana?'
+          : 'Aku kosong habis kelas jam 3 nih. Cocok nggak?';
+    }
+    if (has(r'di ?mana|tempat|lokasi|ketemu|bertemu|janjian')) {
+      return 'Gimana kalau ketemu di sekitar $place? Ramai, jadi aman buat dua-duanya.';
+    }
+    if (has(r'\b(halo|hai|hi|hello|pagi|siang|sore|malam)\b|assalamualaikum')) {
+      return replierIsFinder
+          ? 'Hai! Barangnya aman di aku. Mau diambil kapan?'
+          : 'Hai kak! Makasih ya sudah bantuin.';
+    }
+    if (has(r'\b(oke|ok|siap|sip|baik|boleh|deal)\b')) {
+      return 'Sip, kabari ya kalau sudah di lokasi.';
+    }
+    const finderFallback = [
+      'Oke, noted! Nanti kabari lagi ya.',
+      'Siap. Kalau sudah serah terima, jangan lupa konfirmasi di aplikasi.',
+      'Boleh banget, aku standby kok.',
+    ];
+    const claimantFallback = [
+      'Oke kak, siap!',
+      'Baik, aku tunggu kabarnya ya.',
+      'Sip, makasih banyak kak.',
+    ];
+    final list = replierIsFinder ? finderFallback : claimantFallback;
+    return list[turn % list.length];
   }
 }
 

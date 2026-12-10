@@ -28,15 +28,29 @@ class WelcomeScreen extends StatelessWidget {
                       child: FadeSlideIn(
                         offset: 26,
                         duration: Duration(milliseconds: 700),
-                        child: AppLogo(width: 210),
+                        child: Floating(child: AppLogo(width: 190)),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    const FadeSlideIn(
-                      delay: Duration(milliseconds: 200),
-                      child: Text(
-                        'Barang hilang di kampus?\nTenang, ada TemuIn.',
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.2),
+                    const SizedBox(height: 16),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 200),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Barang hilang di kampus?',
+                            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.2),
+                          ),
+                          ShaderMask(
+                            blendMode: BlendMode.srcIn,
+                            shaderCallback: (rect) =>
+                                AppColors.heroGradient.createShader(rect),
+                            child: const Text(
+                              'Tenang, ada TemuIn.',
+                              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, height: 1.2),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -51,25 +65,27 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const FadeSlideIn(
-                      delay: Duration(milliseconds: 400),
-                      child: _Point(
-                        icon: Icons.edit_note_rounded,
-                        text: 'Lapor barang hilang atau temuan dalam hitungan menit.',
-                      ),
-                    ),
-                    const FadeSlideIn(
-                      delay: Duration(milliseconds: 500),
-                      child: _Point(
-                        icon: Icons.verified_user_rounded,
-                        text: 'Klaim dicek lewat ciri khusus yang cuma pemilik tahu.',
-                      ),
-                    ),
-                    const FadeSlideIn(
-                      delay: Duration(milliseconds: 600),
-                      child: _Point(
-                        icon: Icons.volunteer_activism_rounded,
-                        text: 'Atur serah terima lewat chat, sampai barang kembali.',
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 400),
+                      child: GlassContainer(
+                        radius: 26,
+                        padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
+                        child: const Column(
+                          children: [
+                            _Point(
+                              icon: Icons.edit_note_rounded,
+                              text: 'Lapor barang hilang atau temuan dalam hitungan menit.',
+                            ),
+                            _Point(
+                              icon: Icons.verified_user_rounded,
+                              text: 'Klaim dicek lewat ciri khusus yang cuma pemilik tahu.',
+                            ),
+                            _Point(
+                              icon: Icons.volunteer_activism_rounded,
+                              text: 'Atur serah terima lewat chat, sampai barang kembali.',
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const Spacer(),
@@ -127,8 +143,12 @@ class _Point extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.seaBreezeTint,
-              borderRadius: BorderRadius.circular(12),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFDCEBFF), Color(0xFFE9E3FF)],
+              ),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, size: 22, color: AppColors.amalfiTile),
           ),

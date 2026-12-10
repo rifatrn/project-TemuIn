@@ -8,7 +8,7 @@ class AppTheme {
 
   static OutlineInputBorder _border(Color color, {double width = 1}) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         borderSide: BorderSide(color: color, width: width),
       );
 
@@ -65,9 +65,11 @@ class AppTheme {
 
     return base.copyWith(
       textTheme: textTheme,
-      scaffoldBackgroundColor: AppColors.background,
+      // Transparan: latar aurora digambar oleh AuroraBackground di belakang Scaffold.
+      scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -84,7 +86,7 @@ class AppTheme {
           foregroundColor: AppColors.ink,
           minimumSize: const Size(64, 52),
           textStyle: buttonText,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -107,22 +109,22 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.glassFill,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: _border(AppColors.outline),
-        enabledBorder: _border(AppColors.outline),
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        border: _border(AppColors.glassBorder),
+        enabledBorder: _border(AppColors.glassBorder),
         focusedBorder: _border(AppColors.amalfiTile, width: 2),
         errorBorder: _border(AppColors.danger),
         focusedErrorBorder: _border(AppColors.danger, width: 2),
         hintStyle: const TextStyle(color: AppColors.inkSoft),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        elevation: 8,
-        height: 72,
-        indicatorColor: AppColors.seaBreezeTint,
+        elevation: 0,
+        height: 68,
+        indicatorColor: const Color(0x262E5AA7),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return GoogleFonts.plusJakartaSans(
@@ -138,6 +140,19 @@ class AppTheme {
           );
         }),
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Color(0xF7FFFFFF),
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: const Color(0xF7FFFFFF),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.ink,
@@ -145,7 +160,7 @@ class AppTheme {
           color: Colors.white,
           fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }
