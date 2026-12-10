@@ -21,10 +21,10 @@ class AppConfig {
     return allowedEmailDomains.contains(lower.substring(at + 1));
   }
 
-  /// MODE DEMO: laporan, klaim, dan chat disimpan di memori (belum ada
-  /// back-end) dan tombol "simulasi pihak lain" ditampilkan.
-  /// Data hilang saat halaman di-refresh. Matikan saat back-end siap.
-  static const bool demoMode = true;
+  /// Simulasi lawan bicara (belum ada back-end yang tersambung): pemilik
+  /// laporan contoh akan meninjau klaim, membalas chat, dan mengonfirmasi
+  /// serah terima secara otomatis. Matikan (false) saat back-end siap.
+  static const bool simulateCounterpart = true;
 
   static const int maxPhotos = 3;
 
