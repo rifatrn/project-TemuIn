@@ -28,4 +28,25 @@ class AppColors {
   static const activeFg = amalfiTile;
 
   static const danger = Color(0xFFB3392B);
+
+  // ---- Glass & gradient (tampilan glassmorphism) ----
+  static const violet = Color(0xFF8B7CFF);
+  static const blush = Color(0xFFFF9EC0);
+  static const glassFill = Color(0xB8FFFFFF); // putih 72%
+  static const glassBorder = Color(0xE6FFFFFF); // putih 90%
+  static const glassShadow = Color(0x1A14284B);
+
+  /// Gradasi utama (kartu hero, bubble chat milik sendiri).
+  static const heroGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF2E5AA7), Color(0xFF5B6CF0), Color(0xFF8B7CFF)],
+  );
+
+  /// Gradasi tombol aksi utama.
+  static const ctaGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFFFC15A), Color(0xFFFF9A2E)],
+  );
 }

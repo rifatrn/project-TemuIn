@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
-import 'core/theme/app_colors.dart';
+import 'core/widgets/app_widgets.dart';
 import 'core/theme/app_theme.dart';
 
 class TemuInApp extends ConsumerWidget {
@@ -35,8 +35,7 @@ class _ResponsiveFrame extends StatelessWidget {
     final mq = MediaQuery.of(context);
     if (mq.size.width <= _maxWidth + 40) return child;
 
-    return ColoredBox(
-      color: AppColors.seaBreezeTint,
+    return AuroraBackground(
       child: Center(
         child: SizedBox(
           width: _maxWidth,
@@ -44,7 +43,7 @@ class _ResponsiveFrame extends StatelessWidget {
           child: DecoratedBox(
             decoration: const BoxDecoration(
               boxShadow: [
-                BoxShadow(color: Color(0x2214284B), blurRadius: 36, spreadRadius: 2),
+                BoxShadow(color: Color(0x3314284B), blurRadius: 48, spreadRadius: 2),
               ],
             ),
             child: ClipRect(
